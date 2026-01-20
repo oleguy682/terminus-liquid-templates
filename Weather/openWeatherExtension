@@ -1,0 +1,255 @@
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  
+  html, body {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+  }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    color: #000000;
+  }
+  
+  .weather-container {
+    display: flex;
+    flex-direction: column;
+    height: 440px;
+    background-color: #ffffff;
+  }
+  
+  .current-weather {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0;
+    border-bottom: 3px solid #333;
+    margin-bottom: 20px;
+    background-color: #ffffff;
+  }
+  
+  .current-main {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  
+  .temp-large {
+    font-size: 96px;
+    font-weight: bold;
+    line-height: 1;
+    color: #000000;
+  }
+  
+  .current-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  
+  .condition {
+    font-size: 28px;
+    font-weight: 600;
+    text-transform: capitalize;
+    color: #000000;
+  }
+  
+  .feels-like {
+    font-size: 18px;
+    font-weight: 600;
+    color: #666;
+  }
+  
+  .current-stats {
+    text-align: right;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #000000;
+  }
+  
+  .alerts-section {
+    background-color: #ffffff;
+    border: 3px solid #000;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  
+  .alert-header {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  
+  .alert-item {
+    margin-bottom: 6px;
+  }
+  
+  .alert-event {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 3px;
+  }
+  
+  .alert-times {
+    font-size: 13px;
+    color: #333;
+  }
+  
+  .forecast-grid {
+    display: grid;
+    gap: 15px;
+    flex: 1;
+  }
+  
+  .forecast-grid-5 {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  
+  .forecast-grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  
+  .day-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 15px 5px;
+    border: 2px solid #333;
+    border-radius: 8px;
+    text-align: center;
+    background-color: #ffffff;
+  }
+  
+  .day-name {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #000000;
+  }
+  
+  .day-icon {
+    font-size: 48px;
+    margin: 10px 0;
+  }
+  
+  .day-temps {
+    margin-top: 10px;
+  }
+  
+  .temp-high {
+    font-size: 24px;
+    font-weight: bold;
+    color: #000000;
+  }
+  
+  .temp-low {
+    font-size: 18px;
+    color: #666;
+  }
+  
+  .sun-times {
+    display: flex;
+    gap: 20px;
+    font-size: 14px;
+    margin-top: 5px;
+  }
+  
+  .stat-label {
+    font-weight: 600;
+  }
+</style>
+
+<div class="weather-container">
+  <!-- Current Weather -->
+  <div class="current-weather">
+    <div class="current-main">
+      <div class="temp-large">{{ current.temp | round }}°</div>
+      <div class="current-details">
+        <div class="condition">{{ current.weather[0].description }}</div>
+        <div class="feels-like">Feels like {{ current.feels_like | round }}°</div>
+        <div class="sun-times">
+          <span><span class="stat-label">Rise:</span> {{ current.sunrise | date: "%I:%M %p" }}</span>
+          <span><span class="stat-label">Set:</span> {{ current.sunset | date: "%I:%M %p" }}</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="current-stats">
+      <div><span class="stat-label">Humidity:</span> {{ current.humidity }}%</div>
+      <div><span class="stat-label">Wind:</span> {{ current.wind_speed | round }} mph</div>
+      <div><span class="stat-label">High:</span> {{ daily[0].temp.max | round }}° <span class="stat-label">Low:</span> {{ daily[0].temp.min | round }}°</div>
+    </div>
+  </div>
+  
+  <!-- Weather Alerts -->
+  {% if alerts %}
+  <div class="alerts-section">
+    <div class="alert-header">⚠ Weather Alerts</div>
+    {% for alert in alerts limit:2 %}
+    <div class="alert-item">
+      <div class="alert-event">{{ alert.event }}</div>
+      <div class="alert-times">
+        <span class="stat-label">Start:</span> {{ alert.start | date: "%a %I:%M %p" }} | 
+        <span class="stat-label">End:</span> {{ alert.end | date: "%a %I:%M %p" }}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  
+  <!-- 5-Day Forecast (or 4-day if alerts present) -->
+  <div class="forecast-grid {% if alerts %}forecast-grid-4{% else %}forecast-grid-5{% endif %}">
+    {% if alerts %}
+      {% for day in daily offset:1 limit:4 %}
+      <div class="day-card">
+        <div class="day-name">{{ day.dt | date: "%a" }}</div>
+        <div class="day-icon">
+          {% case day.weather[0].main %}
+            {% when 'Clear' %}☀️
+            {% when 'Clouds' %}☁️
+            {% when 'Rain' %}🌧️
+            {% when 'Drizzle' %}🌦️
+            {% when 'Thunderstorm' %}⛈️
+            {% when 'Snow' %}❄️
+            {% when 'Mist' %}🌫️
+            {% when 'Fog' %}🌫️
+            {% else %}🌤️
+          {% endcase %}
+        </div>
+        <div class="day-temps">
+          <div class="temp-high">{{ day.temp.max | round }}°</div>
+          <div class="temp-low">{{ day.temp.min | round }}°</div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      {% for day in daily offset:1 limit:5 %}
+      <div class="day-card">
+        <div class="day-name">{{ day.dt | date: "%a" }}</div>
+        <div class="day-icon">
+          {% case day.weather[0].main %}
+            {% when 'Clear' %}☀️
+            {% when 'Clouds' %}☁️
+            {% when 'Rain' %}🌧️
+            {% when 'Drizzle' %}🌦️
+            {% when 'Thunderstorm' %}⛈️
+            {% when 'Snow' %}❄️
+            {% when 'Mist' %}🌫️
+            {% when 'Fog' %}🌫️
+            {% else %}🌤️
+          {% endcase %}
+        </div>
+        <div class="day-temps">
+          <div class="temp-high">{{ day.temp.max | round }}°</div>
+          <div class="temp-low">{{ day.temp.min | round }}°</div>
+        </div>
+      </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+</div>
