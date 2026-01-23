@@ -1,0 +1,10 @@
+*~
+*.gem
+*.swp
+pkg
+*.rbc
+.rvmrc
+.bundle
+.byebug_history
+Gemfile.lock
+Weather/terminus-liquid-templates.code-workspace
